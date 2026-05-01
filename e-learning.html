@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LearnSpark – E-Learning Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#0b0f1a;--surface:#111827;--card:#161d2e;--border:#1e2a40;--accent:#4f8eff;--accent2:#a259ff;--accent3:#00e5b3;--warn:#ff6b35;--text:#e8edf5;--muted:#7a8aa0;--radius:16px;--font-head:'Syne',sans-serif;--font-body:'DM Sans',sans-serif;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-height:100vh;overflow-x:hidden;}
+.hidden{display:none!important;}
+.btn{font-family:var(--font-head);font-weight:700;font-size:.85rem;letter-spacing:.04em;padding:.65rem 1.4rem;border-radius:10px;border:none;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:.5rem;}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 4px 20px #4f8eff44;}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 28px #4f8eff55;}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border);}
+.btn-ghost:hover{color:var(--text);border-color:var(--accent);}
+.btn-sm{padding:.42rem .95rem;font-size:.78rem;}
+.tag{font-size:.7rem;font-family:var(--font-head);font-weight:700;padding:.22rem .65rem;border-radius:20px;letter-spacing:.05em;text-transform:uppercase;}
+.tag-blue{background:#4f8eff22;color:var(--accent);}
+.tag-purple{background:#a259ff22;color:var(--accent2);}
+.tag-green{background:#00e5b322;color:var(--accent3);}
+.tag-orange{background:#ff6b3522;color:var(--warn);}
+input,textarea,select{font-family:var(--font-body);background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:.75rem 1rem;width:100%;font-size:.9rem;transition:border .2s;outline:none;}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);}
+label{font-size:.8rem;color:var(--muted);margin-bottom:.35rem;display:block;font-weight:500;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");opacity:.025;pointer-events:none;z-index:9999;}
+
+/* AUTH */
+#auth-screen{min-height:100vh;display:flex;align-items:stretch;}
+.auth-art{flex:1;background:linear-gradient(135deg,#0d1a33 0%,#1a0d33 50%,#0d2a1a 100%);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:3rem;position:relative;overflow:hidden;}
+.auth-art::before{content:'';position:absolute;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,#4f8eff18 0%,transparent 70%);top:-100px;left:-100px;animation:pulse 6s ease-in-out infinite;}
+.auth-art::after{content:'';position:absolute;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,#a259ff18 0%,transparent 70%);bottom:-100px;right:-100px;animation:pulse 8s ease-in-out infinite reverse;}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.art-logo{font-family:var(--font-head);font-size:2.8rem;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;position:relative;z-index:1;letter-spacing:-.02em;margin-bottom:.5rem;}
+.art-tagline{color:var(--muted);font-size:1rem;max-width:280px;text-align:center;line-height:1.7;position:relative;z-index:1;margin-bottom:3rem;}
+.art-features{display:flex;flex-direction:column;gap:1rem;position:relative;z-index:1;width:100%;max-width:320px;}
+.art-feature{background:#ffffff08;border:1px solid #ffffff12;border-radius:12px;padding:1rem;display:flex;align-items:center;gap:.85rem;backdrop-filter:blur(10px);}
+.art-feature-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;}
+.art-feature-icon.blue{background:#4f8eff22;}.art-feature-icon.purple{background:#a259ff22;}.art-feature-icon.green{background:#00e5b322;}.art-feature-icon.orange{background:#ff6b3522;}
+.art-feature-text strong{display:block;font-size:.85rem;font-weight:600;color:var(--text);}
+.art-feature-text span{font-size:.75rem;color:var(--muted);}
+.auth-panel{width:460px;min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:3rem 2.5rem;background:var(--surface);border-left:1px solid var(--border);}
+.auth-tab-row{display:flex;background:var(--card);border-radius:12px;padding:4px;margin-bottom:2rem;border:1px solid var(--border);}
+.auth-tab{flex:1;padding:.7rem;border-radius:9px;border:none;background:transparent;color:var(--muted);font-family:var(--font-head);font-weight:700;font-size:.85rem;cursor:pointer;transition:all .2s;}
+.auth-tab.active{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 4px 14px #4f8eff33;}
+.auth-title{font-family:var(--font-head);font-size:1.7rem;font-weight:800;margin-bottom:.4rem;background:linear-gradient(90deg,var(--text),var(--muted));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.auth-sub{color:var(--muted);font-size:.88rem;margin-bottom:2rem;}
+.form-group{margin-bottom:1.2rem;}
+.auth-divider{text-align:center;color:var(--muted);font-size:.8rem;margin:1.2rem 0;position:relative;}
+.auth-divider::before,.auth-divider::after{content:'';position:absolute;top:50%;width:40%;height:1px;background:var(--border);}
+.auth-divider::before{left:0;}.auth-divider::after{right:0;}
+.social-btn{width:100%;background:var(--card);border:1px solid var(--border);color:var(--text);padding:.8rem;border-radius:10px;font-family:var(--font-body);font-size:.88rem;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:.6rem;margin-bottom:.7rem;}
+.social-btn:hover{border-color:var(--accent);background:#4f8eff11;}
+
+/* APP SHELL */
+#app-screen{display:none;min-height:100vh;}
+.app-layout{display:grid;grid-template-columns:240px 1fr;grid-template-rows:64px 1fr;min-height:100vh;}
+.topbar{grid-column:1/-1;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 1.5rem;gap:1rem;position:sticky;top:0;z-index:100;}
+.topbar-logo{font-family:var(--font-head);font-size:1.4rem;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-right:.5rem;}
+.topbar-search{flex:1;max-width:400px;position:relative;}
+.topbar-search input{padding-left:2.5rem;background:var(--card);border-color:var(--border);font-size:.85rem;}
+.search-icon{position:absolute;left:.9rem;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.9rem;}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:1rem;}
+.notif-btn{width:38px;height:38px;border-radius:10px;background:var(--card);border:1px solid var(--border);color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.95rem;transition:all .2s;position:relative;}
+.notif-btn:hover{color:var(--text);border-color:var(--accent);}
+.notif-dot{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--accent);border:2px solid var(--surface);}
+.avatar{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-weight:700;font-size:.85rem;cursor:pointer;color:#fff;}
+.sidebar{background:var(--surface);border-right:1px solid var(--border);padding:1.5rem 1rem;display:flex;flex-direction:column;gap:.3rem;}
+.sidebar-section{font-size:.65rem;font-family:var(--font-head);font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:.5rem .75rem;margin-top:.75rem;}
+.sidebar-item{display:flex;align-items:center;gap:.75rem;padding:.7rem .9rem;border-radius:10px;cursor:pointer;transition:all .2s;color:var(--muted);font-size:.88rem;font-weight:500;border:1px solid transparent;}
+.sidebar-item:hover{background:var(--card);color:var(--text);}
+.sidebar-item.active{background:linear-gradient(135deg,#4f8eff18,#a259ff12);color:var(--accent);border-color:#4f8eff33;font-weight:600;}
+.sidebar-item .icon{font-size:1rem;width:20px;text-align:center;}
+.sidebar-badge{margin-left:auto;background:var(--accent);color:#fff;border-radius:20px;font-size:.68rem;font-weight:700;padding:.1rem .5rem;font-family:var(--font-head);}
+.sidebar-bottom{margin-top:auto;border-top:1px solid var(--border);padding-top:1rem;}
+.user-card-mini{display:flex;align-items:center;gap:.75rem;padding:.6rem .5rem;border-radius:10px;cursor:pointer;transition:background .2s;}
+.user-card-mini:hover{background:var(--card);}
+.user-card-mini-name{font-size:.82rem;font-weight:600;}
+.user-card-mini-role{font-size:.72rem;color:var(--muted);}
+.logout-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:.85rem;margin-left:auto;transition:color .2s;}
+.logout-btn:hover{color:#ff6b6b;}
+.main-content{padding:2rem;overflow-y:auto;max-height:calc(100vh - 64px);}
+.page{display:none;animation:fadeIn .3s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.page-header{margin-bottom:2rem;}
+.page-title{font-family:var(--font-head);font-size:1.8rem;font-weight:800;background:linear-gradient(90deg,var(--text) 60%,var(--muted));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:.3rem;}
+.page-sub{color:var(--muted);font-size:.9rem;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:1.25rem;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.4rem;}
+.card-title{font-family:var(--font-head);font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:1rem;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.3rem;}
+.stat-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;margin-bottom:.9rem;}
+.stat-icon.blue{background:#4f8eff22;}.stat-icon.purple{background:#a259ff22;}.stat-icon.green{background:#00e5b322;}.stat-icon.orange{background:#ff6b3522;}
+.stat-value{font-family:var(--font-head);font-size:2rem;font-weight:800;margin-bottom:.2rem;}
+.stat-value.blue{color:var(--accent);}.stat-value.purple{color:var(--accent2);}.stat-value.green{color:var(--accent3);}.stat-value.orange{color:var(--warn);}
+.stat-label{color:var(--muted);font-size:.82rem;}
+.stat-delta{font-size:.75rem;margin-top:.4rem;}
+.stat-delta.up{color:var(--accent3);}
+.progress-track{background:var(--border);border-radius:20px;height:7px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .8s cubic-bezier(.4,0,.2,1);}
+.progress-fill.green{background:linear-gradient(90deg,var(--accent3),#00b38a);}
+.progress-fill.orange{background:linear-gradient(90deg,var(--warn),#e04a1a);}
+.a-item{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1rem 1.2rem;display:flex;align-items:center;gap:1rem;transition:all .2s;cursor:pointer;margin-bottom:.7rem;}
+.a-item:hover{border-color:#4f8eff44;background:#4f8eff06;}
+.a-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+.a-name{font-weight:600;font-size:.88rem;margin-bottom:.15rem;}
+.a-meta{font-size:.76rem;color:var(--muted);}
+.a-right{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:.35rem;}
+.due{font-size:.7rem;font-family:var(--font-head);font-weight:700;padding:.18rem .6rem;border-radius:20px;}
+.due.soon{background:#ff6b3522;color:var(--warn);}.due.ok{background:#4f8eff22;color:var(--accent);}.due.done{background:#00e5b322;color:var(--accent3);}
+.tl-item{display:flex;gap:1rem;margin-bottom:1.2rem;position:relative;}
+.tl-item::after{content:'';position:absolute;left:18px;top:36px;bottom:-1.2rem;width:1px;background:var(--border);}
+.tl-item:last-child::after{display:none;}
+.tl-dot{width:36px;height:36px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.9rem;}
+.tl-body strong{font-size:.87rem;display:block;margin-bottom:.18rem;}
+.tl-body span{font-size:.76rem;color:var(--muted);}
+
+/* COURSES */
+.filter-bar{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1.5rem;}
+.fchip{background:var(--card);border:1px solid var(--border);color:var(--muted);padding:.38rem .95rem;border-radius:20px;font-size:.78rem;font-family:var(--font-head);font-weight:700;cursor:pointer;transition:all .2s;}
+.fchip:hover,.fchip.active{background:#4f8eff18;color:var(--accent);border-color:#4f8eff44;}
+.c-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;margin-bottom:1.5rem;}
+.cc{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:transform .22s,border-color .22s,box-shadow .22s;cursor:pointer;}
+.cc:hover{transform:translateY(-4px);border-color:#4f8eff44;box-shadow:0 12px 40px #4f8eff18;}
+.c-thumb{height:140px;display:flex;align-items:center;justify-content:center;font-size:2.8rem;position:relative;}
+.c-thumb::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(11,15,26,.7));}
+.ct1{background:linear-gradient(135deg,#0d1a33,#1a0d33);}
+.ct2{background:linear-gradient(135deg,#0d2a1a,#1a2a0d);}
+.ct3{background:linear-gradient(135deg,#2a0d1a,#1a0d2a);}
+.ct4{background:linear-gradient(135deg,#1a1a0d,#2a1a0d);}
+.ct5{background:linear-gradient(135deg,#0d1a2a,#0d2a2a);}
+.ct6{background:linear-gradient(135deg,#2a1a1a,#1a1a2a);}
+.ct7{background:linear-gradient(135deg,#1a2a1a,#0d1a0d);}
+.ct8{background:linear-gradient(135deg,#2a0d0d,#1a0d1a);}
+.ct9{background:linear-gradient(135deg,#0d0d2a,#1a0d2a);}
+.c-tag-pos{position:absolute;top:.7rem;right:.7rem;z-index:2;}
+.c-body{padding:1rem;}
+.c-name{font-family:var(--font-head);font-weight:800;font-size:.95rem;margin-bottom:.35rem;line-height:1.3;}
+.c-inst{font-size:.73rem;color:var(--muted);margin-bottom:.6rem;display:flex;align-items:center;gap:.4rem;}
+.inst-av{width:16px;height:16px;border-radius:4px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:inline-flex;align-items:center;justify-content:center;font-size:.58rem;color:#fff;font-weight:700;}
+.c-stats{display:flex;gap:.85rem;margin-bottom:.7rem;}
+.c-stat{font-size:.7rem;color:var(--muted);}
+.c-desc{font-size:.77rem;color:var(--muted);line-height:1.6;margin-bottom:.8rem;}
+.c-pl{display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted);margin-bottom:.35rem;}
+.c-rating{font-size:.73rem;color:#ffd700;font-weight:700;}
+
+/* DOUBTS */
+.doubts-wrap{display:grid;grid-template-columns:250px 1fr;gap:1.25rem;height:calc(100vh - 190px);}
+.d-sidebar{display:flex;flex-direction:column;gap:.75rem;}
+.d-ctx-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;}
+.d-ctx-title{font-size:.68rem;font-family:var(--font-head);font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem;}
+.ctx-item{display:flex;align-items:center;gap:.6rem;padding:.5rem .6rem;border-radius:8px;cursor:pointer;transition:all .2s;font-size:.82rem;color:var(--muted);border:1px solid transparent;margin-bottom:.28rem;}
+.ctx-item:hover{background:var(--surface);color:var(--text);}
+.ctx-item.active{background:#4f8eff18;color:var(--accent);border-color:#4f8eff33;font-weight:600;}
+.ctx-icon{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.82rem;flex-shrink:0;}
+.d-tips{background:linear-gradient(135deg,#0d1a33,#1a0d33);border:1px solid #4f8eff22;border-radius:var(--radius);padding:1rem;}
+.tip-ttl{font-size:.68rem;font-family:var(--font-head);font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:.6rem;}
+.tip{font-size:.77rem;color:var(--muted);padding:.32rem 0;border-bottom:1px solid #ffffff08;display:flex;gap:.5rem;line-height:1.5;}
+.tip:last-child{border-bottom:none;}
+.ai-win{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);display:flex;flex-direction:column;overflow:hidden;}
+.ai-hdr{padding:1rem 1.3rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.75rem;}
+.ai-av{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;box-shadow:0 4px 16px #4f8eff44;}
+.ai-hdr-txt strong{font-size:.95rem;display:block;}
+.ai-hdr-txt span{font-size:.74rem;color:var(--accent3);}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--accent3);display:inline-block;margin-right:.3rem;animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+.msgs{flex:1;overflow-y:auto;padding:1.2rem;display:flex;flex-direction:column;gap:.9rem;}
+.msg{display:flex;gap:.7rem;max-width:88%;animation:fadeIn .3s ease;}
+.msg.user{align-self:flex-end;flex-direction:row-reverse;}
+.bubble{padding:.75rem 1rem;border-radius:14px;font-size:.87rem;line-height:1.65;}
+.msg.ai .bubble{background:var(--surface);border:1px solid var(--border);border-radius:4px 14px 14px 14px;}
+.msg.user .bubble{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-radius:14px 4px 14px 14px;}
+.msg-ic{width:30px;height:30px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.85rem;}
+.msg.ai .msg-ic{background:#4f8eff22;}.msg.user .msg-ic{background:#a259ff22;}
+.msg-t{font-size:.67rem;color:var(--muted);margin-top:.28rem;}
+.msg.user .msg-t{text-align:right;}
+.typing-ind{display:flex;gap:5px;padding:.7rem 1rem;background:var(--surface);border:1px solid var(--border);border-radius:4px 14px 14px 14px;width:fit-content;}
+.typing-ind span{width:7px;height:7px;background:var(--muted);border-radius:50%;animation:bounce .9s infinite;}
+.typing-ind span:nth-child(2){animation-delay:.15s;}.typing-ind span:nth-child(3){animation-delay:.3s;}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.ai-inp-area{padding:1rem;border-top:1px solid var(--border);}
+.qprompts{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.7rem;}
+.qp{background:var(--surface);border:1px solid var(--border);color:var(--muted);padding:.32rem .75rem;border-radius:20px;font-size:.74rem;cursor:pointer;transition:all .2s;font-family:var(--font-head);font-weight:600;}
+.qp:hover{border-color:var(--accent);color:var(--accent);background:#4f8eff11;}
+.inp-row{display:flex;gap:.7rem;align-items:flex-end;}
+.inp-row textarea{resize:none;height:44px;max-height:110px;border-radius:10px;font-size:.87rem;padding:.62rem 1rem;line-height:1.5;overflow-y:auto;}
+.send-btn{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;box-shadow:0 4px 14px #4f8eff33;}
+.send-btn:hover{transform:scale(1.07);}
+.send-btn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+code.inline{background:#0d1117;padding:.1rem .4rem;border-radius:4px;font-family:monospace;font-size:.83em;color:#79c0ff;}
+.code-block{background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:.8rem 1rem;font-family:'Courier New',monospace;font-size:.79rem;color:#e6edf3;margin:.5rem 0;overflow-x:auto;white-space:pre;}
+
+/* CONSISTENCY */
+.streak-card{display:flex;flex-direction:column;align-items:center;padding:2rem;background:linear-gradient(135deg,#0d1a33,#1a0d33);border-radius:var(--radius);border:1px solid #4f8eff33;text-align:center;}
+.s-fire{font-size:4rem;margin-bottom:.5rem;animation:bob 2s ease-in-out infinite;}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.s-num{font-family:var(--font-head);font-size:4rem;font-weight:800;background:linear-gradient(135deg,#ff6b35,#ffd700);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;}
+.s-label{color:var(--muted);font-size:.9rem;margin-top:.4rem;}
+.hd{aspect-ratio:1;border-radius:4px;background:var(--border);cursor:pointer;transition:transform .2s;}
+.hd:hover{transform:scale(1.2);}.hd.l1{background:#4f8eff22;}.hd.l2{background:#4f8eff55;}.hd.l3{background:#4f8eff99;}.hd.l4{background:var(--accent);}
+.h-item{display:flex;align-items:center;gap:1rem;padding:.85rem 1.1rem;background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:.65rem;transition:all .2s;}
+.h-item:hover{border-color:#4f8eff33;}
+.h-check{width:22px;height:22px;border-radius:6px;border:2px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.75rem;transition:all .2s;flex-shrink:0;}
+.h-check.checked{background:var(--accent3);border-color:var(--accent3);color:#fff;}
+.h-name{font-weight:500;font-size:.88rem;flex:1;}
+.h-streak{font-size:.75rem;color:var(--warn);font-weight:700;}
+::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--border);border-radius:20px;}
+@media(max-width:900px){
+  .auth-art{display:none;}.auth-panel{width:100%;}
+  .app-layout{grid-template-columns:1fr;}.sidebar{display:none;}
+  .grid-4{grid-template-columns:repeat(2,1fr);}
+  .grid-3,.c-grid{grid-template-columns:repeat(2,1fr);}
+  .doubts-wrap{grid-template-columns:1fr;}.d-sidebar{display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="auth-screen">
+  <div class="auth-art">
+    <div class="art-logo">⚡ LearnSpark</div>
+    <div class="art-tagline">Your intelligent e-learning companion. Learn smarter, not harder.</div>
+    <div class="art-features">
+      <div class="art-feature"><div class="art-feature-icon blue">🎓</div><div class="art-feature-text"><strong>100+ Courses</strong><span>Web, Data, Design, AI & more</span></div></div>
+      <div class="art-feature"><div class="art-feature-icon purple">📊</div><div class="art-feature-text"><strong>Progress Tracking</strong><span>Visual insights on your journey</span></div></div>
+      <div class="art-feature"><div class="art-feature-icon green">🤖</div><div class="art-feature-text"><strong>Doubts AI</strong><span>Powered by Claude — instant help</span></div></div>
+      <div class="art-feature"><div class="art-feature-icon orange">🔥</div><div class="art-feature-text"><strong>Consistency Check</strong><span>Streaks and daily habits</span></div></div>
+    </div>
+  </div>
+  <div class="auth-panel">
+    <div style="margin-bottom:2rem;"><div class="art-logo" style="font-size:1.6rem;">⚡ LearnSpark</div></div>
+    <div class="auth-tab-row">
+      <button class="auth-tab active" onclick="showTab('signin',this)">Sign In</button>
+      <button class="auth-tab" onclick="showTab('signup',this)">Sign Up</button>
+    </div>
+    <div id="signin-form">
+      <div class="auth-title">Welcome back 👋</div>
+      <div class="auth-sub">Sign in to continue your learning journey</div>
+      <div class="form-group"><label>Email Address</label><input type="email" placeholder="you@example.com"/></div>
+      <div class="form-group"><label>Password</label><input type="password" placeholder="••••••••"/></div>
+      <div style="text-align:right;margin-bottom:.75rem;"><a href="#" style="font-size:.8rem;color:var(--accent);text-decoration:none;">Forgot password?</a></div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:.9rem;" onclick="enterApp()">Sign In →</button>
+      <div class="auth-divider">or continue with</div>
+      <button class="social-btn" onclick="enterApp()">🌐 &nbsp;Continue with Google</button>
+      <button class="social-btn" onclick="enterApp()">🍎 &nbsp;Continue with Apple</button>
+    </div>
+    <div id="signup-form" class="hidden">
+      <div class="auth-title">Create account ✨</div>
+      <div class="auth-sub">Join 50,000+ learners on LearnSpark</div>
+      <div class="form-group"><label>Full Name</label><input type="text" placeholder="Alex Johnson"/></div>
+      <div class="form-group"><label>Email Address</label><input type="email" placeholder="you@example.com"/></div>
+      <div class="form-group"><label>Password</label><input type="password" placeholder="Create a strong password"/></div>
+      <div class="form-group"><label>I want to learn</label>
+        <select><option>Web Development</option><option>Data Science</option><option>UI/UX Design</option><option>Machine Learning</option><option>Cybersecurity</option></select>
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:.9rem;" onclick="enterApp()">Create Account →</button>
+      <div class="auth-divider">or</div>
+      <button class="social-btn" onclick="enterApp()">🌐 &nbsp;Continue with Google</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app-screen">
+  <div class="app-layout">
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="topbar-logo">⚡ LearnSpark</div>
+      <div class="topbar-search"><span class="search-icon">🔍</span><input type="text" placeholder="Search courses, topics..."/></div>
+      <div class="topbar-right">
+        <div class="notif-btn">🔔<div class="notif-dot"></div></div>
+        <div class="avatar">A</div>
+      </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-section">Main</div>
+      <div class="sidebar-item active" onclick="nav('home')" id="nav-home"><span class="icon">🏠</span>Dashboard</div>
+      <div class="sidebar-item" onclick="nav('courses')" id="nav-courses"><span class="icon">🎓</span>Courses</div>
+      <div class="sidebar-item" onclick="nav('assignments')" id="nav-assignments"><span class="icon">📝</span>Assignments<span class="sidebar-badge">3</span></div>
+      <div class="sidebar-item" onclick="nav('progress')" id="nav-progress"><span class="icon">📊</span>Progress</div>
+      <div class="sidebar-section">Tools</div>
+      <div class="sidebar-item" onclick="nav('doubts')" id="nav-doubts"><span class="icon">🤖</span>Doubts</div>
+      <div class="sidebar-item" onclick="nav('consistency')" id="nav-consistency"><span class="icon">🔥</span>Consistency</div>
+      <div class="sidebar-bottom">
+        <div class="user-card-mini">
+          <div class="avatar" style="width:32px;height:32px;font-size:.75rem;">A</div>
+          <div><div class="user-card-mini-name">Alex Johnson</div><div class="user-card-mini-role">Pro Learner</div></div>
+          <button class="logout-btn" onclick="logout()">⬅</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main-content">
+
+      <!-- HOME -->
+      <div class="page active" id="page-home">
+        <div class="page-header"><div class="page-title">Good morning, Alex! ☀️</div><div class="page-sub">3 pending assignments · 12-day streak · Keep going!</div></div>
+        <div class="grid-4" style="margin-bottom:1.5rem;">
+          <div class="stat-card"><div class="stat-icon blue">📚</div><div class="stat-value blue">8</div><div class="stat-label">Courses Enrolled</div><div class="stat-delta up">↑ 2 this month</div></div>
+          <div class="stat-card"><div class="stat-icon purple">✅</div><div class="stat-value purple">47</div><div class="stat-label">Tasks Completed</div><div class="stat-delta up">↑ 8 this week</div></div>
+          <div class="stat-card"><div class="stat-icon green">⏱</div><div class="stat-value green">24h</div><div class="stat-label">Study Time</div><div class="stat-delta up">↑ 3h this week</div></div>
+          <div class="stat-card"><div class="stat-icon orange">🔥</div><div class="stat-value orange">12</div><div class="stat-label">Day Streak</div><div class="stat-delta up">Personal best!</div></div>
+        </div>
+        <div class="grid-2" style="margin-bottom:1.25rem;">
+          <div class="card">
+            <div class="card-title">🎯 Continue Learning</div>
+            <div style="display:flex;flex-direction:column;gap:.85rem;">
+              <div onclick="nav('courses')" style="cursor:pointer;display:flex;gap:.9rem;align-items:center;padding:.75rem;background:var(--surface);border-radius:12px;border:1px solid var(--border);transition:border-color .2s;" onmouseover="this.style.borderColor='#4f8eff44'" onmouseout="this.style.borderColor='var(--border)'">
+                <div style="width:42px;height:42px;background:linear-gradient(135deg,#0d1a33,#1a0d33);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;">⚛️</div>
+                <div style="flex:1;"><div style="font-weight:600;font-size:.87rem;margin-bottom:.25rem;">React Mastery</div><div class="progress-track"><div class="progress-fill" style="width:68%"></div></div><div style="font-size:.71rem;color:var(--muted);margin-top:.28rem;">68% · 16/24 lessons</div></div>
+              </div>
+              <div onclick="nav('courses')" style="cursor:pointer;display:flex;gap:.9rem;align-items:center;padding:.75rem;background:var(--surface);border-radius:12px;border:1px solid var(--border);transition:border-color .2s;" onmouseover="this.style.borderColor='#4f8eff44'" onmouseout="this.style.borderColor='var(--border)'">
+                <div style="width:42px;height:42px;background:linear-gradient(135deg,#0d2a1a,#1a2a0d);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;">🐍</div>
+                <div style="flex:1;"><div style="font-weight:600;font-size:.87rem;margin-bottom:.25rem;">Python for Data Science</div><div class="progress-track"><div class="progress-fill" style="width:42%"></div></div><div style="font-size:.71rem;color:var(--muted);margin-top:.28rem;">42% · 13/30 lessons</div></div>
+              </div>
+            </div>
+            <button class="btn btn-ghost btn-sm" style="width:100%;justify-content:center;margin-top:1rem;" onclick="nav('courses')">Browse All Courses →</button>
+          </div>
+          <div class="card">
+            <div class="card-title">📅 Today's Activity</div>
+            <div class="tl-item"><div class="tl-dot" style="background:#4f8eff22;">📖</div><div class="tl-body"><strong>Completed React Hooks lesson</strong><span>2 hours ago · +120 XP</span></div></div>
+            <div class="tl-item"><div class="tl-dot" style="background:#a259ff22;">✏️</div><div class="tl-body"><strong>Submitted CSS Quiz · 92/100</strong><span>4 hours ago</span></div></div>
+            <div class="tl-item"><div class="tl-dot" style="background:#00e5b322;">🤖</div><div class="tl-body"><strong>Used Doubts AI for closures</strong><span>5 hours ago</span></div></div>
+            <div class="tl-item"><div class="tl-dot" style="background:#ff6b3522;">🔥</div><div class="tl-body"><strong>Maintained daily streak</strong><span>Morning check-in done</span></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">⏰ Upcoming Deadlines</div>
+          <div class="a-item"><div class="a-icon" style="background:#ff6b3522;">📝</div><div><div class="a-name">React Component Project</div><div class="a-meta">React Mastery · 60 pts</div></div><div class="a-right"><span class="due soon">Due Tomorrow</span></div></div>
+          <div class="a-item"><div class="a-icon" style="background:#4f8eff22;">📊</div><div><div class="a-name">Data Visualization Lab</div><div class="a-meta">Python for DS · 45 pts</div></div><div class="a-right"><span class="due ok">Due in 3 days</span></div></div>
+        </div>
+      </div>
+
+      <!-- COURSES -->
+      <div class="page" id="page-courses">
+        <div class="page-header"><div class="page-title">Courses 🎓</div><div class="page-sub">Expert-crafted courses across 8 domains — learn at your own pace</div></div>
+
+        <div class="filter-bar">
+          <div class="fchip active" onclick="filterC('all',this)">🌐 All</div>
+          <div class="fchip" onclick="filterC('enrolled',this)">✅ My Courses</div>
+          <div class="fchip" onclick="filterC('web',this)">💻 Web Dev</div>
+          <div class="fchip" onclick="filterC('data',this)">📊 Data Science</div>
+          <div class="fchip" onclick="filterC('design',this)">🎨 Design</div>
+          <div class="fchip" onclick="filterC('aiml',this)">🤖 AI & ML</div>
+          <div class="fchip" onclick="filterC('cyber',this)">🔐 Cybersecurity</div>
+        </div>
+
+        <!-- Featured -->
+        <div style="background:linear-gradient(135deg,#0d1a33 0%,#1a0d33 55%,#0d2a1a 100%);border:1px solid #4f8eff33;border-radius:var(--radius);padding:1.8rem 2rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:2rem;overflow:hidden;position:relative;">
+          <div style="position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,#4f8eff18,transparent 70%);"></div>
+          <div style="font-size:3.5rem;flex-shrink:0;">🚀</div>
+          <div style="flex:1;">
+            <div style="font-size:.7rem;font-family:var(--font-head);font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;">⭐ Featured Course</div>
+            <div style="font-family:var(--font-head);font-size:1.4rem;font-weight:800;margin-bottom:.45rem;">Full-Stack Web Development Bootcamp</div>
+            <div style="font-size:.83rem;color:var(--muted);margin-bottom:.9rem;max-width:480px;">Master HTML, CSS, JavaScript, React, Node.js — 120 lessons · 40 real projects · Certificate included.</div>
+            <div style="display:flex;gap:1.5rem;margin-bottom:1rem;flex-wrap:wrap;">
+              <span style="font-size:.78rem;color:var(--muted);">⏱ 80 hours</span>
+              <span style="font-size:.78rem;color:var(--muted);">👥 12,400 students</span>
+              <span style="font-size:.78rem;color:#ffd700;">★ 4.9</span>
+              <span class="tag tag-blue">Bestseller</span>
+            </div>
+            <button class="btn btn-primary btn-sm">Enroll Free →</button>
+          </div>
+        </div>
+
+        <div class="c-grid" id="courses-grid">
+
+          <div class="cc" data-c="web enrolled">
+            <div class="c-thumb ct1">⚛️<div class="c-tag-pos"><span class="tag tag-green">Enrolled</span></div></div>
+            <div class="c-body">
+              <div class="c-name">React Mastery — Hooks to Advanced Patterns</div>
+              <div class="c-inst"><span class="inst-av">S</span>Sarah Kim · Senior Engineer</div>
+              <div class="c-stats"><span class="c-stat">⏱ 32h</span><span class="c-stat">📖 24 lessons</span><span class="c-rating">★ 4.8</span></div>
+              <div class="c-desc">Deep dive into React hooks, context, performance and production patterns.</div>
+              <div class="c-pl"><span>Progress</span><span style="color:var(--accent)">68%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:68%"></div></div>
+              <button class="btn btn-primary btn-sm" style="width:100%;justify-content:center;margin-top:.85rem;">Continue →</button>
+            </div>
+          </div>
+
+          <div class="cc" data-c="data enrolled">
+            <div class="c-thumb ct2">🐍<div class="c-tag-pos"><span class="tag tag-green">Enrolled</span></div></div>
+            <div class="c-body">
+              <div class="c-name">Python for Data Science & Analytics</div>
+              <div class="c-inst"><span class="inst-av">M</span>Marcus Chen · Data Scientist</div>
+              <div class="c-stats"><span class="c-stat">⏱ 40h</span><span class="c-stat">📖 30 lessons</span><span class="c-rating">★ 4.7</span></div>
+              <div class="c-desc">NumPy, Pandas, Matplotlib and real-world data analysis projects.</div>
+              <div class="c-pl"><span>Progress</span><span style="color:var(--accent)">42%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:42%"></div></div>
+              <button class="btn btn-primary btn-sm" style="width:100%;justify-content:center;margin-top:.85rem;">Continue →</button>
+            </div>
+          </div>
+
+          <div class="cc" data-c="design enrolled">
+            <div class="c-thumb ct3">🎨<div class="c-tag-pos"><span class="tag tag-green">Enrolled</span></div></div>
+            <div class="c-body">
+              <div class="c-name">UX/UI Fundamentals & Figma Mastery</div>
+              <div class="c-inst"><span class="inst-av">P</span>Priya Nair · Lead Designer</div>
+              <div class="c-stats"><span class="c-stat">⏱ 24h</span><span class="c-stat">📖 20 lessons</span><span class="c-rating">★ 4.9</span></div>
+              <div class="c-desc">Design principles, wireframing, prototyping and real design systems.</div>
+              <div class="c-pl"><span>Progress</span><span style="color:var(--accent2)">15%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:15%;background:linear-gradient(90deg,var(--accent2),#7a3fff);"></div></div>
+              <button class="btn btn-primary btn-sm" style="width:100%;justify-content:center;margin-top:.85rem;">Continue →</button>
+            </div>
+          </div>
+
+          <div class="cc" data-c="web">
+            <div class="c-thumb ct4">🌐</div>
+            <div class="c-body">
+              <div class="c-name">Web Foundations — HTML, CSS & JS</div>
+              <div class="c-inst"><span class="inst-av">J</span>James Park · Full-Stack Dev</div>
+              <div class="c-stats"><span class="c-stat">⏱ 20h</span><span class="c-stat">📖 18 lessons</span><span class="c-rating">★ 4.8</span></div>
+              <div class="c-desc">Build responsive websites from scratch. Perfect starting point for beginners.</div>
+              <span class="tag tag-blue" style="display:inline-block;margin-bottom:.8rem;">Beginner Friendly</span>
+              <button class="btn btn-ghost btn-sm" style="width:100%;justify-content:center;">Enroll Now</button>
+            </div>
+          </div>
+
+          <div class="cc" data-c="aiml">
+            <div class="c-thumb ct5">🧠</div>
+            <div class="c-body">
+              <div class="c-name">Machine Learning with Python — Zero to Hero</div>
+              <div class="c-inst"><span class="inst-av">A</span>Anika Patel · ML Engineer</div>
+              <div class="c-stats"><span class="c-stat">⏱ 55h</span><span class="c-stat">📖 40 lessons</span><span class="c-rating">★ 4.9</span></div>
+              <div class="c-desc">Supervised/unsupervised learning, neural nets with TensorFlow and PyTorch.</div>
+              <span class="tag tag-purple" style="display:inline-block;margin-bottom:.8rem;">Advanced</span>
+              <button class="btn btn-ghost btn-sm" style="width:100%;justify-content:center;">Enroll Now</button>
+            </div>
+          </div>
+
+          <div class="cc" data-c="web">
+            <div class="c-thumb ct6">🖥️</div>
+            <div class="c-body">
+              <div class="c-name">Node.js & Express — Backend Mastery</div>
+              <div class="c-inst"><span class="inst-av">T</span>Tom Wright · Backend Lead</div>
+              <div class="c-stats"><span class="c-stat">⏱ 38h</span><span class="c-stat">📖 28 lessons</span><span class="c-rating">★ 4.7</span></div>
+              <div class="c-desc">REST APIs, authentication, databases, Docker and cloud deployment.</div>
+              <span class="tag tag-blue" style="display:inline-block;margin-bottom:.8rem;">Intermediate</span>
+              <button class="btn btn-ghost btn-sm" style="width:100%;justify-content:center;">Enroll Now</button>
+            </div>
+          </div>
+
+          <div class="cc" data-c="data">
+            <div class="c-thumb ct7">📊</div>
+            <div class="c-body">
+              <div class="c-name">SQL & Database Design Masterclass</div>
+              <div class="c-inst"><span class="inst-av">L</span>Lisa Tanaka · Data Engineer</div>
+              <div class="c-stats"><span class="c-stat">⏱ 22h</span><span class="c-stat">📖 16 lessons</span><span class="c-rating">★ 4.6</span></div>
+              <div class="c-desc">Queries, joins, indexing, stored procedures and database architecture.</div>
+              <span class="tag tag-blue" style="display:inline-block;margin-bottom:.8rem;">Beginner Friendly</span>
+              <button class="btn btn-ghost btn-sm" style="width:100%;justify-content:center;">Enroll Now</button>
+            </div>
+          </div>
+
+          <div class="cc" data-c="cyber">
+            <div class="c-thumb ct8">🔐</div>
+            <div class="c-body">
+              <div class="c-name">Ethical Hacking & Penetration Testing</div>
+              <div class="c-inst"><span class="inst-av">R</span>Raj Singh · Security Expert</div>
+              <div class="c-stats"><span class="c-stat">⏱ 48h</span><span class="c-stat">📖 35 lessons</span><span class="c-rating">★ 4.8</span></div>
+              <div class="c-desc">Network security, vulnerability assessment, CTF and bug bounty.</div>
+              <span class="tag tag-orange" style="display:inline-block;margin-bottom:.8rem;">Advanced</span>
+              <button class="btn btn-ghost btn-sm" style="width:100%;justify-content:center;">Enroll Now</button>
+            </div>
+          </div>
+
+          <div class="cc" data-c="aiml">
+            <div class="c-thumb ct9">🤖</div>
+            <div class="c-body">
+              <div class="c-name">Generative AI & Prompt Engineering</div>
+              <div class="c-inst"><span class="inst-av">N</span>Nina Frost · AI Researcher</div>
+              <div class="c-stats"><span class="c-stat">⏱ 18h</span><span class="c-stat">📖 15 lessons</span><span class="c-rating">★ 5.0</span></div>
+              <div class="c-desc">LLMs, prompt design, fine-tuning, RAG systems and AI app building.</div>
+              <span class="tag tag-green" style="display:inline-block;margin-bottom:.8rem;">🔥 Hot</span>
+              <button class="btn btn-ghost btn-sm" style="width:100%;justify-content:center;">Enroll Now</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ASSIGNMENTS -->
+      <div class="page" id="page-assignments">
+        <div class="page-header"><div class="page-title">Assignments 📝</div><div class="page-sub">Track and manage all your tasks across courses</div></div>
+        <div style="display:flex;gap:.65rem;margin-bottom:1.5rem;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm">All (6)</button>
+          <button class="btn btn-ghost btn-sm">🔴 Overdue (1)</button>
+          <button class="btn btn-ghost btn-sm">🟡 Pending (3)</button>
+          <button class="btn btn-ghost btn-sm">🟢 Done (2)</button>
+        </div>
+        <div class="card" style="margin-bottom:1.2rem;">
+          <div class="card-title">🔴 Overdue</div>
+          <div class="a-item" style="border-color:#ff6b3544;"><div class="a-icon" style="background:#ff6b3522;">⚠️</div><div><div class="a-name">CSS Grid Layout Exercise</div><div class="a-meta">Web Foundations · 30 pts</div></div><div class="a-right"><span class="due soon">Overdue 2d</span><button class="btn btn-primary btn-sm">Start Now</button></div></div>
+        </div>
+        <div class="card" style="margin-bottom:1.2rem;">
+          <div class="card-title">🟡 Pending</div>
+          <div class="a-item"><div class="a-icon" style="background:#ff6b3522;">⚛️</div><div><div class="a-name">React Component Project</div><div class="a-meta">React Mastery · 60 pts</div><div class="progress-track" style="width:180px;margin-top:.45rem;"><div class="progress-fill" style="width:85%"></div></div></div><div class="a-right"><span class="due soon">Due Tomorrow</span><button class="btn btn-ghost btn-sm">Continue</button></div></div>
+          <div class="a-item"><div class="a-icon" style="background:#4f8eff22;">📊</div><div><div class="a-name">Data Visualization Lab</div><div class="a-meta">Python for DS · 45 pts</div><div class="progress-track" style="width:180px;margin-top:.45rem;"><div class="progress-fill" style="width:20%"></div></div></div><div class="a-right"><span class="due ok">Due in 3d</span><button class="btn btn-ghost btn-sm">Continue</button></div></div>
+          <div class="a-item"><div class="a-icon" style="background:#a259ff22;">🎨</div><div><div class="a-name">UI Case Study Analysis</div><div class="a-meta">UX Fundamentals · 50 pts</div></div><div class="a-right"><span class="due ok">Due in 5d</span><button class="btn btn-ghost btn-sm">Start</button></div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">🟢 Completed</div>
+          <div class="a-item" style="opacity:.7;"><div class="a-icon" style="background:#00e5b322;">✅</div><div><div class="a-name">HTML Semantics Quiz</div><div class="a-meta">Web Foundations · 95/100</div></div><div class="a-right"><span class="due done">Done</span></div></div>
+          <div class="a-item" style="opacity:.7;"><div class="a-icon" style="background:#00e5b322;">✅</div><div><div class="a-name">Python Basics Assignment</div><div class="a-meta">Python for DS · 88/100</div></div><div class="a-right"><span class="due done">Done</span></div></div>
+        </div>
+      </div>
+
+      <!-- PROGRESS -->
+      <div class="page" id="page-progress">
+        <div class="page-header"><div class="page-title">Progress 📊</div><div class="page-sub">Detailed overview of your learning achievements</div></div>
+        <div class="grid-4" style="margin-bottom:1.5rem;">
+          <div class="stat-card"><div class="stat-icon blue">🏅</div><div class="stat-value blue">1,847</div><div class="stat-label">Total XP</div></div>
+          <div class="stat-card"><div class="stat-icon purple">📈</div><div class="stat-value purple">72%</div><div class="stat-label">Avg. Score</div></div>
+          <div class="stat-card"><div class="stat-icon green">🎓</div><div class="stat-value green">3</div><div class="stat-label">Certificates</div></div>
+          <div class="stat-card"><div class="stat-icon orange">⚡</div><div class="stat-value orange">Lv.7</div><div class="stat-label">Level</div></div>
+        </div>
+        <div class="card" style="margin-bottom:1.2rem;">
+          <div class="card-title">⚡ Level Progress</div>
+          <div style="display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);margin-bottom:.6rem;"><span>Level 7 — Explorer</span><span>1,847 / 2,500 XP</span></div>
+          <div class="progress-track" style="height:12px;"><div class="progress-fill" style="width:74%;background:linear-gradient(90deg,var(--warn),#ffd700);"></div></div>
+          <div style="font-size:.76rem;color:var(--muted);margin-top:.5rem;">653 XP to Level 8 — Expert</div>
+        </div>
+        <div class="card" style="margin-bottom:1.2rem;">
+          <div class="card-title">📚 Course Progress</div>
+          <div style="display:flex;flex-direction:column;gap:1.1rem;">
+            <div><div style="display:flex;justify-content:space-between;margin-bottom:.45rem;"><span style="font-weight:600;font-size:.88rem;">⚛️ React Mastery</span><span style="color:var(--accent);font-weight:700;">68%</span></div><div class="progress-track"><div class="progress-fill" style="width:68%"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;margin-bottom:.45rem;"><span style="font-weight:600;font-size:.88rem;">🐍 Python for Data Science</span><span style="color:var(--accent);font-weight:700;">42%</span></div><div class="progress-track"><div class="progress-fill" style="width:42%"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;margin-bottom:.45rem;"><span style="font-weight:600;font-size:.88rem;">🎨 UX Fundamentals</span><span style="color:var(--accent2);font-weight:700;">15%</span></div><div class="progress-track"><div class="progress-fill" style="width:15%;background:linear-gradient(90deg,var(--accent2),#7a3fff);"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;margin-bottom:.45rem;"><span style="font-weight:600;font-size:.88rem;">🌐 Web Foundations</span><span style="color:var(--accent3);font-weight:700;">100% ✅</span></div><div class="progress-track"><div class="progress-fill green" style="width:100%"></div></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">📅 Weekly Study Hours</div>
+          <div style="display:flex;align-items:flex-end;gap:.7rem;height:110px;margin-top:.75rem;">
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:.35rem;height:100%;"><div style="width:100%;border-radius:5px 5px 0 0;background:linear-gradient(180deg,var(--accent),var(--accent2));opacity:.5;height:60%;margin-top:auto;"></div><span style="font-size:.68rem;color:var(--muted);">Mon</span></div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:.35rem;height:100%;"><div style="width:100%;border-radius:5px 5px 0 0;background:linear-gradient(180deg,var(--accent),var(--accent2));opacity:.65;height:80%;margin-top:auto;"></div><span style="font-size:.68rem;color:var(--muted);">Tue</span></div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:.35rem;height:100%;"><div style="width:100%;border-radius:5px 5px 0 0;background:linear-gradient(180deg,var(--accent),var(--accent2));opacity:.38;height:38%;margin-top:auto;"></div><span style="font-size:.68rem;color:var(--muted);">Wed</span></div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:.35rem;height:100%;"><div style="width:100%;border-radius:5px 5px 0 0;background:linear-gradient(180deg,var(--accent),var(--accent2));height:100%;margin-top:auto;"></div><span style="font-size:.68rem;color:var(--accent);">Thu</span></div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:.35rem;height:100%;"><div style="width:100%;border-radius:5px 5px 0 0;background:linear-gradient(180deg,var(--accent),var(--accent2));opacity:.7;height:70%;margin-top:auto;"></div><span style="font-size:.68rem;color:var(--muted);">Fri</span></div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:.35rem;height:100%;"><div style="width:100%;border-radius:5px 5px 0 0;background:linear-gradient(180deg,var(--accent),var(--accent2));opacity:.28;height:28%;margin-top:auto;"></div><span style="font-size:.68rem;color:var(--muted);">Sat</span></div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:.35rem;height:100%;"><div style="width:100%;border-radius:5px 5px 0 0;background:var(--border);height:10%;margin-top:auto;"></div><span style="font-size:.68rem;color:var(--muted);">Sun</span></div>
+          </div>
+          <div style="font-size:.76rem;color:var(--muted);margin-top:.65rem;text-align:center;">This week: 14.5 hrs · <span style="color:var(--accent3);">↑ 29% vs last week</span></div>
+        </div>
+      </div>
+
+      <!-- DOUBTS (Real Claude AI) -->
+      <div class="page" id="page-doubts">
+        <div class="page-header"><div class="page-title">Doubts 🤖</div><div class="page-sub">Ask anything — powered by Claude AI for instant, personalized answers</div></div>
+        <div class="doubts-wrap">
+          <!-- Sidebar -->
+          <div class="d-sidebar">
+            <div class="d-ctx-card">
+              <div class="d-ctx-title">📚 Context — Ask about</div>
+              <div class="ctx-item active" onclick="setCtx(this,'React Mastery')"><div class="ctx-icon" style="background:#4f8eff22;">⚛️</div>React Mastery</div>
+              <div class="ctx-item" onclick="setCtx(this,'Python for Data Science')"><div class="ctx-icon" style="background:#00e5b322;">🐍</div>Python for DS</div>
+              <div class="ctx-item" onclick="setCtx(this,'UX/UI Design & Figma')"><div class="ctx-icon" style="background:#a259ff22;">🎨</div>UX/UI Design</div>
+              <div class="ctx-item" onclick="setCtx(this,'Web Foundations — HTML, CSS, JS')"><div class="ctx-icon" style="background:#ff6b3522;">🌐</div>Web Foundations</div>
+              <div class="ctx-item" onclick="setCtx(this,'Machine Learning & AI')"><div class="ctx-icon" style="background:#ffd70020;">🧠</div>AI & ML</div>
+              <div class="ctx-item" onclick="setCtx(this,'General Programming')"><div class="ctx-icon" style="background:#00e5b320;">💡</div>General Topics</div>
+            </div>
+            <div class="d-tips">
+              <div class="tip-ttl">💡 Better doubt tips</div>
+              <div class="tip">🎯 <span>Name the exact concept or error you're stuck on</span></div>
+              <div class="tip">💻 <span>Paste code or error messages directly</span></div>
+              <div class="tip">🔄 <span>Ask follow-ups to dig deeper</span></div>
+              <div class="tip">📘 <span>Request examples or analogies anytime</span></div>
+            </div>
+          </div>
+
+          <!-- Chat -->
+          <div class="ai-win">
+            <div class="ai-hdr">
+              <div class="ai-av">🤖</div>
+              <div class="ai-hdr-txt">
+                <strong>Doubts AI</strong>
+                <span><span class="status-dot"></span>Online · Powered by Claude</span>
+              </div>
+              <div style="margin-left:auto;display:flex;gap:.5rem;align-items:center;">
+                <span id="ctx-badge" class="tag tag-blue">React Mastery</span>
+                <button class="btn btn-ghost btn-sm" onclick="clearChat()">New Chat</button>
+              </div>
+            </div>
+
+            <div class="msgs" id="msgs">
+              <div class="msg ai">
+                <div class="msg-ic">🤖</div>
+                <div>
+                  <div class="bubble">Hi Alex! 👋 I'm your <strong>Doubts AI</strong>, powered by Claude. Ask me anything from your courses — concepts, code, debugging, quiz prep, or just to understand something better.<br><br>Currently focused on <strong>React Mastery</strong>. What are you stuck on?</div>
+                  <div class="msg-t" id="init-time"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="ai-inp-area">
+              <div class="qprompts">
+                <div class="qp" onclick="useQ('Explain React useEffect with a clear example')">💡 useEffect</div>
+                <div class="qp" onclick="useQ('What is the difference between props and state in React?')">⚛️ Props vs State</div>
+                <div class="qp" onclick="useQ('How does JavaScript closure work? Show an example.')">🔒 Closures</div>
+                <div class="qp" onclick="useQ('What is a Python list comprehension? Show syntax and examples.')">🐍 List comprehension</div>
+                <div class="qp" onclick="useQ('How do I center a div vertically and horizontally in CSS?')">🎨 Center a div</div>
+              </div>
+              <div class="inp-row">
+                <textarea id="chat-in" placeholder="Type your doubt here… (Enter to send, Shift+Enter for new line)" onkeydown="onKey(event)" oninput="autoH(this)" rows="1"></textarea>
+                <button class="send-btn" id="send-btn" onclick="send()">➤</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONSISTENCY -->
+      <div class="page" id="page-consistency">
+        <div class="page-header"><div class="page-title">Consistency 🔥</div><div class="page-sub">Build learning habits and track your daily streaks</div></div>
+        <div class="grid-2" style="margin-bottom:1.5rem;">
+          <div class="streak-card">
+            <div class="s-fire">🔥</div>
+            <div class="s-num">12</div>
+            <div class="s-label">Day Streak — Personal Best!</div>
+            <div style="display:flex;gap:1.5rem;margin-top:1.5rem;">
+              <div style="text-align:center;"><div style="font-family:var(--font-head);font-size:1.4rem;font-weight:800;color:var(--accent);">47</div><div style="font-size:.73rem;color:var(--muted);">Total Days</div></div>
+              <div style="text-align:center;"><div style="font-family:var(--font-head);font-size:1.4rem;font-weight:800;color:var(--accent3);">92%</div><div style="font-size:.73rem;color:var(--muted);">This Month</div></div>
+              <div style="text-align:center;"><div style="font-family:var(--font-head);font-size:1.4rem;font-weight:800;color:var(--warn);">14</div><div style="font-size:.73rem;color:var(--muted);">Best Streak</div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">✅ Today's Habits</div>
+            <div class="h-item"><div class="h-check checked" onclick="toggleH(this)">✓</div><div class="h-name">Complete 1 lesson</div><div class="h-streak">🔥 12</div></div>
+            <div class="h-item"><div class="h-check checked" onclick="toggleH(this)">✓</div><div class="h-name">Review flashcards</div><div class="h-streak">🔥 8</div></div>
+            <div class="h-item"><div class="h-check" onclick="toggleH(this)"></div><div class="h-name">Practice coding 30 min</div><div class="h-streak" style="color:var(--muted)">—</div></div>
+            <div class="h-item"><div class="h-check" onclick="toggleH(this)"></div><div class="h-name">Watch 1 lecture video</div><div class="h-streak" style="color:var(--muted)">—</div></div>
+            <div class="h-item"><div class="h-check checked" onclick="toggleH(this)">✓</div><div class="h-name">Take notes</div><div class="h-streak">🔥 5</div></div>
+            <div style="margin-top:.75rem;"><div style="display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);margin-bottom:.45rem;"><span>Today's Progress</span><span>3/5</span></div><div class="progress-track"><div class="progress-fill green" style="width:60%"></div></div></div>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:1.2rem;">
+          <div class="card-title">📅 Activity Heatmap — Last 4 Weeks</div>
+          <div id="heatmap" style="display:flex;gap:4px;margin-top:.75rem;"></div>
+          <div style="display:flex;align-items:center;gap:.5rem;margin-top:.75rem;font-size:.73rem;color:var(--muted);">Less<div style="width:11px;height:11px;border-radius:3px;background:var(--border);"></div><div style="width:11px;height:11px;border-radius:3px;background:#4f8eff22;"></div><div style="width:11px;height:11px;border-radius:3px;background:#4f8eff55;"></div><div style="width:11px;height:11px;border-radius:3px;background:#4f8eff99;"></div><div style="width:11px;height:11px;border-radius:3px;background:var(--accent);"></div>More</div>
+        </div>
+        <div class="card">
+          <div class="card-title">📈 Consistency Score</div>
+          <div class="grid-3" style="gap:1rem;margin-bottom:1.2rem;">
+            <div style="text-align:center;padding:1rem;background:var(--surface);border-radius:12px;border:1px solid var(--border);"><div style="font-family:var(--font-head);font-size:2.2rem;font-weight:800;color:var(--accent3);">A</div><div style="font-size:.76rem;color:var(--muted);margin-top:.3rem;">Overall Grade</div></div>
+            <div style="text-align:center;padding:1rem;background:var(--surface);border-radius:12px;border:1px solid var(--border);"><div style="font-family:var(--font-head);font-size:2.2rem;font-weight:800;color:var(--accent);">87</div><div style="font-size:.76rem;color:var(--muted);margin-top:.3rem;">Score</div></div>
+            <div style="text-align:center;padding:1rem;background:var(--surface);border-radius:12px;border:1px solid var(--border);"><div style="font-family:var(--font-head);font-size:1.3rem;font-weight:800;color:var(--warn);">Top 8%</div><div style="font-size:.76rem;color:var(--muted);margin-top:.3rem;">Among Learners</div></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:.9rem;">
+            <div><div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:.4rem;"><span>Daily Check-in</span><span style="color:var(--accent3);">12 days</span></div><div class="progress-track"><div class="progress-fill green" style="width:86%"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:.4rem;"><span>Assignment Completion</span><span style="color:var(--accent);">80%</span></div><div class="progress-track"><div class="progress-fill" style="width:80%"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:.4rem;"><span>Study Time Goals</span><span style="color:var(--warn);">72%</span></div><div class="progress-track"><div class="progress-fill orange" style="width:72%"></div></div></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- main-content -->
+  </div><!-- app-layout -->
+</div><!-- app-screen -->
+
+<script>
+// AUTH
+function showTab(t, btn) {
+  document.querySelectorAll('.auth-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('signin-form').classList.toggle('hidden', t !== 'signin');
+  document.getElementById('signup-form').classList.toggle('hidden', t !== 'signup');
+}
+function enterApp() {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app-screen').style.display = 'block';
+  buildHeatmap();
+  document.getElementById('init-time').textContent = nowT();
+}
+function logout() {
+  document.getElementById('app-screen').style.display = 'none';
+  document.getElementById('auth-screen').style.display = 'flex';
+}
+
+// NAV
+function nav(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  const n = document.getElementById('nav-' + page);
+  if (n) n.classList.add('active');
+}
+
+// COURSES FILTER
+function filterC(cat, chip) {
+  document.querySelectorAll('.fchip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+  document.querySelectorAll('#courses-grid .cc').forEach(card => {
+    const cats = card.dataset.c || '';
+    card.style.display = (cat === 'all' || cats.includes(cat)) ? '' : 'none';
+  });
+}
+
+// DOUBTS AI (Real Claude)
+let ctx = 'React Mastery';
+let history = [];
+let busy = false;
+
+function setCtx(el, c) {
+  document.querySelectorAll('.ctx-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+  ctx = c;
+  document.getElementById('ctx-badge').textContent = c;
+}
+
+function useQ(text) {
+  document.getElementById('chat-in').value = text;
+  send();
+}
+
+function onKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+}
+
+function autoH(el) {
+  el.style.height = '44px';
+  el.style.height = Math.min(el.scrollHeight, 110) + 'px';
+}
+
+function nowT() {
+  return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+function addMsg(role, html) {
+  const c = document.getElementById('msgs');
+  const isUser = role === 'user';
+  const d = document.createElement('div');
+  d.className = `msg ${role}`;
+  d.innerHTML = `<div class="msg-ic">${isUser ? '👤' : '🤖'}</div><div><div class="bubble">${html}</div><div class="msg-t">${nowT()}</div></div>`;
+  c.appendChild(d);
+  c.scrollTop = c.scrollHeight;
+}
+const API = 'http://localhost:5000/api';
+function showTyping() {
+  const c = document.getElementById('msgs');
+  const d = document.createElement('div');
+  d.id = 'typing';
+  d.className = 'typing-ind';
+  d.innerHTML = '<span></span><span></span><span></span>';
+  c.appendChild(d);
+  c.scrollTop = c.scrollHeight;
+}
+
+function hideTyping() {
+  const el = document.getElementById('typing');
+  if (el) el.remove();
+}
+
+function fmt(text) {
+  text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+  text = text.replace(/\*(.*?)\*/g, '<em>$1</em>');
+  text = text.replace(/```[\w]*\n?([\s\S]*?)```/g, '<div class="code-block">$1</div>');
+  text = text.replace(/`([^`]+)`/g, '<code class="inline">$1</code>');
+  text = text.replace(/\n\n/g, '<br><br>');
+  text = text.replace(/\n/g, '<br>');
+  return text;
+}
+
+async function send() {
+  if (busy) return;
+  const inp = document.getElementById('chat-in');
+  const msg = inp.value.trim();
+  if (!msg) return;
+  inp.value = '';
+  inp.style.height = '44px';
+  busy = true;
+  document.getElementById('send-btn').disabled = true;
+
+  addMsg('user', msg);
+  history.push({ role: 'user', content: msg });
+  showTyping();
+const sys = `You are "Doubts AI", a warm and expert tutor embedded in LearnSpark, an e-learning platform. You are currently helping a student named Alex who is studying: ${ctx}.
+
+Your goals:
+- Answer questions clearly, at the right depth for a learner
+- Use code examples (in triple backtick blocks) when relevant
+- Be encouraging and positive
+- Keep answers focused and useful
+- Use markdown: **bold**, *italic*, \`inline code\`, \`\`\`code blocks\`\`\`
+- If the topic is outside ${ctx}, still help but gently note you can go deeper in their course context`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: sys,
+        messages: history
+      })
+    });
+    const data = await res.json();
+    hideTyping();
+    if (data.content && data.content[0] && data.content[0].text) {
+      const reply = data.content[0].text;
+      history.push({ role: 'assistant', content: reply });
+      addMsg('ai', fmt(reply));
+    } else {
+      addMsg('ai', '⚠️ Something went wrong. Please try again!');
+    }
+  } catch (e) {
+    hideTyping();
+    addMsg('ai', '⚠️ Could not reach Doubts AI. Check your connection and try again.');
+  }
+
+  busy = false;
+  document.getElementById('send-btn').disabled = false;
+}
+
+function clearChat() {
+  history = [];
+  document.getElementById('msgs').innerHTML = `<div class="msg ai"><div class="msg-ic">🤖</div><div><div class="bubble">New chat started! 🚀 What doubt can I help you clear?</div><div class="msg-t">${nowT()}</div></div></div>`;
+}
+
+// HABIT TOGGLE
+function toggleH(el) {
+  el.classList.toggle('checked');
+  el.textContent = el.classList.contains('checked') ? '✓' : '';
+}
+
+// HEATMAP
+function buildHeatmap() {
+  const g = document.getElementById('heatmap');
+  if (!g || g.children.length) return;
+  const lvls = ['', 'l1', 'l2', 'l3', 'l4'];
+  for (let w = 0; w < 28; w++) {
+    const col = document.createElement('div');
+    col.style.cssText = 'display:flex;flex-direction:column;gap:4px;';
+    for (let d = 0; d < 7; d++) {
+      const day = document.createElement('div');
+      const r = Math.random();
+      const l = r > .7 ? 4 : r > .5 ? 3 : r > .3 ? 2 : r > .15 ? 1 : 0;
+      day.className = 'hd ' + lvls[l];
+      day.style.cssText = 'width:17px;height:17px;';
+      day.title = `${l * 30} mins`;
+      col.appendChild(day);
+    }
+    g.appendChild(col);
+  }
+}
+</script>
+</body>
+</html>
